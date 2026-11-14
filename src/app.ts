@@ -196,7 +196,7 @@ const healthRoute = createRoute({
   tags: ["System"],
   summary: "Healthcheck",
   description:
-    "Estado del proceso y conectividad con SQLite. El uptime y la latencia solo se incluyen cuando HEALTH_DETAILS=true.",
+    "Estado del proceso y conectividad con SQLite. Incluye uptime y latencia por defecto fuera de producción; en producción se omiten salvo que HEALTH_DETAILS=true.",
   responses: {
     200: jsonResponse(healthResponseSchema, "Servicio saludable"),
     503: jsonResponse(healthResponseSchema, "Base de datos no disponible"),

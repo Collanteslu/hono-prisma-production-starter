@@ -540,6 +540,8 @@ describe("Emailed tokens after an email or password change", () => {
     const findFirst = vi.spyOn(prisma.user, "findFirst").mockResolvedValueOnce(null);
     try {
       const confirm = await post("/api/auth/verify-email", { token });
+      // If the spy did not intercept, the pre-check would return the same 409 without the catch.
+      expect(findFirst).toHaveBeenCalledTimes(1);
       expect(confirm.status).toBe(409);
       expect((await confirm.json()).message).toContain("already in use");
     } finally {

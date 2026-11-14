@@ -458,7 +458,7 @@ The tables describe the default `AUTH_MODE=full`. With `basic`, the recovery, ve
 | Method | Endpoint | Description | Auth |
 |---|---|---|---|
 | `GET` | `/` | Service overview: name, version, `authMode` and the index of the endpoints mounted in that mode | No |
-| `GET` | `/healthz` | Liveness/readiness check (`503` if the database is unreachable). Uptime and SQLite latency are included only when `HEALTH_DETAILS=true` | No |
+| `GET` | `/healthz` | Liveness/readiness check (`503` if the database is unreachable). Uptime and SQLite latency are included by default outside production and omitted in production unless `HEALTH_DETAILS=true` | No |
 | `GET` | `/docs` | Interactive Scalar OpenAPI web documentation (disabled in production unless `ENABLE_DOCS=true`) | No |
 | `GET` | `/openapi.json` | Raw OpenAPI 3.0 schema (same toggle as `/docs`) | No |
 
