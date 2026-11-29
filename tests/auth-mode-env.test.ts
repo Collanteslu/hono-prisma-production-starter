@@ -89,6 +89,73 @@ describe("AUTH_MODE configuration", () => {
     expect(error).toContain("no effect with AUTH_MODE=none");
   });
 
+  it("applies PASSWORD_MIN_LENGTH and bcrypt's byte limit to the admin bootstrap", async () => {
+    const base = {
+      AUTH_MODE: "full",
+      JWT_SECRET: "a".repeat(48),
+      JWT_REFRESH_SECRET: "b".repeat(48),
+      ADMIN_EMAIL: "admin@example.com",
+    };
+
+    const tooShort = await loadEnv({
+      ...base,
+      PASSWORD_MIN_LENGTH: "16",
+      ADMIN_PASSWORD: "a".repeat(12),
+    });
+    expect(tooShort.error).toContain("ADMIN_PASSWORD must be at least 16 characters");
+    expect(tooShort.error).toContain("PASSWORD_MIN_LENGTH");
+    expect(tooShort.env).toBeNull();
+
+    const tooManyBytes = await loadEnv({
+      ...base,
+      PASSWORD_MIN_LENGTH: "8",
+      ADMIN_PASSWORD: "é".repeat(40),
+    });
+    expect(tooManyBytes.error).toContain("ADMIN_PASSWORD cannot exceed 72 bytes");
+    expect(tooManyBytes.error).not.toContain("ADMIN_PASSWORD must be at least");
+    expect(tooManyBytes.env).toBeNull();
+
+    const defaultTooShort = await loadEnv({
+      ...base,
+      PASSWORD_MIN_LENGTH: "",
+      ADMIN_PASSWORD: "a".repeat(11),
+    });
+    expect(defaultTooShort.error).toContain("ADMIN_PASSWORD must be at least 12 characters");
+    expect(defaultTooShort.env).toBeNull();
+
+    const accepted = await loadEnv({
+      ...base,
+      PASSWORD_MIN_LENGTH: "8",
+      ADMIN_PASSWORD: "a".repeat(8),
+    });
+    expect(accepted.error).toBeNull();
+    expect(accepted.env).not.toBeNull();
+
+    const defaultAccepted = await loadEnv({
+      ...base,
+      PASSWORD_MIN_LENGTH: "",
+      ADMIN_PASSWORD: "a".repeat(12),
+    });
+    expect(defaultAccepted.error).toBeNull();
+    expect(defaultAccepted.env).not.toBeNull();
+
+    const asciiBoundary = await loadEnv({
+      ...base,
+      PASSWORD_MIN_LENGTH: "8",
+      ADMIN_PASSWORD: "a".repeat(72),
+    });
+    expect(asciiBoundary.error).toBeNull();
+    expect(asciiBoundary.env).not.toBeNull();
+
+    const asciiTooLong = await loadEnv({
+      ...base,
+      PASSWORD_MIN_LENGTH: "8",
+      ADMIN_PASSWORD: "a".repeat(73),
+    });
+    expect(asciiTooLong.error).toContain("ADMIN_PASSWORD cannot exceed 72 bytes");
+    expect(asciiTooLong.env).toBeNull();
+  });
+
   it("only allows REQUIRE_EMAIL_VERIFICATION with AUTH_MODE=full", async () => {
     for (const mode of ["none", "basic"]) {
       const { error } = await loadEnv({ AUTH_MODE: mode, REQUIRE_EMAIL_VERIFICATION: "true" });
